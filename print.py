@@ -1,100 +1,130 @@
+"""Export an Anki TSV, optionally ranked using user-supplied word frequencies."""
+
+import argparse
+import csv
+from html import escape
+import io
 import json
+import math
+from pathlib import Path
+import re
+import sys
 
-list = open("count_1w.txt").read().splitlines()
-items = [line.split("\t") for line in list]
-s = sum(int(frequency) for _, frequency in items)
-d = {key: int(frequency)/s for key, frequency in items}
+from combine import atomic_write_text, extract_videos
+from media import media_filenames, media_note_ids
 
-alternate = open("frequency_custom.txt").read().splitlines()
 
-for line in alternate:
-    key, frequency = line.split("\t")
-    d[key.lower()] = float(frequency)
+def load_frequencies(counts=None, overrides=None):
+    """Counts are normalized to shares; overrides are already shares/scores."""
+    def read(path):
+        rows = {}
+        if path is None:
+            return rows
+        for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip() or line.startswith("#"):
+                continue
+            try:
+                word, value = line.split("\t")
+                value = float(value)
+                if value < 0 or not math.isfinite(value):
+                    raise ValueError("frequency must be finite and nonnegative")
+            except ValueError as error:
+                raise ValueError(f"{path}:{number}: expected word<TAB>nonnegative frequency") from error
+            rows[word.casefold().strip()] = value
+        return rows
+    frequencies = read(counts)
+    total = sum(frequencies.values())
+    if total:
+        frequencies = {word: value / total for word, value in frequencies.items()}
+    frequencies.update(read(overrides))
+    return frequencies
 
-def getFrequency(keywords):
-    frequency = 0
-    for word in keywords:
-        word = word.lower()
-        if word in d:
-            frequency += d[word]
-    return frequency
 
-def getID(url):
-    # https://auslan.org.au/dictionary/video/1234.mp4 to 1234
-    parts = url.split("/")
-    filename = parts[-1]
-    id = filename.split(".")[0]
-    return id
+def getFrequency(keywords, frequencies=None):
+    frequencies = frequencies or {}
+    return sum(frequencies.get(word, 0) for word in {value.casefold().strip() for value in keywords})
 
 
 def formatItem(item):
-    # if item starts with a number and full stop, remove it from the front
-    item = item.strip()
-    if len(item) > 2 and item[0].isdigit() and item[1] == ".":
-        item = item[2:].strip()
-    item.replace("\n", "")
-    return f"<li>{item}</li>"
-    
+    item = re.sub(r"^\d+\.\s*", "", item.strip())
+    return f"<li>{escape(item)}</li>"
+
+
 def formatDescription(definition):
-    return "".join([
-        f"<h3>{key}</h3><ul>" + "".join([formatItem(item) for item in definition[key] if item != ""]) + "</ul>"
-        for key in definition if len(definition[key]) > 0
-    ])
-    
-    
-def formatVideo(url, link):
-    number = getID(url)
-    return f'<video autoplay playsinline loop muted><source src="{number}.mp4"><source src="{number}.ogv"></video>'
-    
-def main():
-    with open("dictionary.json") as f:
-        notes = []
-        num = 30000
-        # load dictionary entries into notes
-        dictionary = json.load(f)
-        for entry in dictionary:
-            data = dictionary[entry]
-            name = getID(entry)
-            note = {}
-            note["name"] = name
-            note["link"] = data["url"]
-            note["variants"] = "".join([formatVideo(variant, note["link"]) for variant in data["variants"]])
-            note["description"] = formatDescription(data["definition"])
-            note["keywords"] = ", ".join(data["keywords"])
-            note["region"] = data["region"]
-            note["frequency"] = getFrequency(data["keywords"])
-            notes.append(note)
+    return "".join(f"<h3>{escape(heading)}</h3><ul>"
+                   + "".join(formatItem(item) for item in entries if item.strip()) + "</ul>"
+                   for heading, entries in definition.items() if any(item.strip() for item in entries))
 
-        notes.sort(key=lambda x: x["frequency"], reverse=True)
-        for note in notes:
-            note["frequency"] = f"{note['frequency']:.8f}"
-        tsv = asTSV(notes)
-        print(tsv)
-            
-def asTSV(list):
-    # the fields are: name, URL, Keywords, Alternates, Definition, Tags
-    # tags are space separated
-    lines = [
-        "# separator:	",
-        "# tag:V1",
-        "# columns:Name	Link	Variants	Keywords	Definition	Region	Frequency",
-        "# deck:Auslan",
-        "# notetype:Auslan",
-    ]
-    for note in list:
-        lines.append("\t".join([
-            note["name"],
-            note["link"],
-            note["variants"],
-            note["keywords"],
-            note["description"],
-            note["region"],
-            note["frequency"],
-        ]))
-    return "\n".join(lines)
 
-            
+def formatVideo(url, link=None, filenames=None):
+    # Use the exact downloaded extension; don't invent a nonexistent .ogv fallback.
+    from urllib.parse import unquote, urlsplit
+    filename = filenames[url] if filenames is not None else Path(unquote(urlsplit(url).path)).name
+    return f'<video controls playsinline loop muted src="{escape(filename, quote=True)}"></video>'
+
+
+def build_notes(dictionary, frequencies=None):
+    notes = []
+    urls = extract_videos(dictionary)
+    filenames = media_filenames(urls)
+    note_ids = media_note_ids(urls)
+    for video, data in dictionary.items():
+        if not video:
+            continue
+        urls = list(dict.fromkeys([video, *data.get("variants", [])]))
+        notes.append({
+            "name": note_ids[video],
+            "link": escape(data["url"], quote=True),
+            "variants": "".join(formatVideo(url, filenames=filenames) for url in urls if url),
+            "description": formatDescription(data["definition"]),
+            "keywords": escape(", ".join(data["keywords"])),
+            "region": escape(", ".join(data.get("regions", [data["region"]]))),
+            "frequency": getFrequency(data["keywords"], frequencies),
+        })
+    notes.sort(key=lambda note: (-note["frequency"], note["name"]))
+    for note in notes:
+        note["frequency"] = f"{note['frequency']:.8f}"
+    return notes
+
+
+def asTSV(notes):
+    output = io.StringIO(newline="")
+    output.write("#separator:tab\n#html:true\n#tags:V1\n"
+                 "#columns:Name\tLink\tVariants\tKeywords\tDefinition\tRegion\tFrequency\n"
+                 "#deck:Auslan\n#notetype:Auslan\n")
+    writer = csv.writer(output, delimiter="\t", lineterminator="\n")
+    for note in notes:
+        # HTML preserves intentional line breaks, with one physical line per note.
+        writer.writerow([str(note[field]).replace("\r\n", "\n").replace("\r", "\n")
+                         .replace("\n", "<br>").replace("\t", "&#9;")
+                         for field in ("name", "link", "variants", "keywords", "description", "region", "frequency")])
+    return output.getvalue()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", nargs="?", default="build/dictionary.json", type=Path)
+    parser.add_argument("--output", type=Path, help="Write a file instead of standard output.")
+    parser.add_argument("--frequency", type=Path, help="Optional word<TAB>count file; counts are normalized.")
+    parser.add_argument("--frequency-overrides", type=Path, help="Optional word<TAB>score overrides.")
+    parser.add_argument("--overwrite", action="store_true", help="Replace a changed output file.")
+    args = parser.parse_args(argv)
+    try:
+        frequencies = load_frequencies(args.frequency, args.frequency_overrides)
+        dictionary = json.loads(args.input.read_text(encoding="utf-8"))
+        text = asTSV(build_notes(dictionary, frequencies))
+        if args.output:
+            inputs = [args.input, args.frequency, args.frequency_overrides]
+            if args.output.resolve() in {path.resolve() for path in inputs if path is not None}:
+                raise ValueError("Output must not overwrite an input file.")
+            if args.output.exists() and args.output.read_text(encoding="utf-8") != text and not args.overwrite:
+                raise FileExistsError(f"{args.output} exists; use --overwrite to replace it.")
+            atomic_write_text(args.output, text)
+        else:
+            sys.stdout.write(text)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        parser.exit(1, f"Error: {error}\n")
+
+
 if __name__ == "__main__":
-    # pass
     main()
-    
