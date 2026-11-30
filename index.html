@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
+        <meta charset="utf-8">
         <title>Sign Bank</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link href="index.css" rel="stylesheet">
@@ -12,9 +13,13 @@
             <span id="title" slot="title"></span>
             <span id="subtitle" slot="subtitle"></span>
             <div class="drawer-content">
-                <video id="video" loop autoplay controls muted></video>
-                <json-viewer id="definitions"></json-viewer>
-                
+                <button id="close-details" type="button">Close details</button>
+                <label>Sign <select id="sign-choice"></select></label>
+                <label id="video-choice-label" hidden>Recording <select id="video-choice"></select></label>
+                <video id="video" loop autoplay controls muted playsinline></video>
+                <p id="video-status" role="status"></p><p id="keywords"></p>
+                <div id="definitions"></div><a id="source" target="_blank" rel="noopener noreferrer">View this sign on Auslan Signbank</a>
+
             </div>
         <div slot="appContent">
             <mwc-top-app-bar-fixed>
@@ -49,32 +54,7 @@
             <sign-bank id="z" src="auslan/z.json"><h2>z</h2></sign-bank>
         </div>
         </mwc-drawer>
-        <script>
-            const drawer = document.getElementById('drawer');
-            const definitions = document.getElementById('definitions');
-            const title = document.getElementById('title');
-            const subtitle = document.getElementById('subtitle');
-            const video = document.getElementById('video');
-
-            function search(e) {
-                [...document.getElementsByTagName('sign-bank')].map(bank => bank.search = e.target.value);
-            }
-
-            function toggle(e) {
-                const { target, detail } = e;
-                const { word, signs } = detail;
-                const sign = signs[0];
-                drawer.open = true;
-                definitions.data = sign.definition;
-                title.textContent = word;
-                video.src = sign.video;
-                subtitle.textContent = `${[...new Set(signs.reduce((keywords, sign) => ([...keywords, ...sign.keywords]), []))].join(', ')}\nRegion: ${sign.region}`;
-            }
-            drawer.addEventListener('closed', e => video.removeAttribute('src'));
-            addEventListener('load', () => document.body.classList.remove('unresolved'));
-            [...document.getElementsByTagName('sign-bank')].map(bank => bank.addEventListener('toggle', toggle));
-            document.getElementById('search').addEventListener('input', search);
-        </script>
+        <script src="app.js" type="module"></script>
         <script src="index.js" type="module"></script>
     </body>
 </html>
