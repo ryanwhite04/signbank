@@ -10,6 +10,27 @@ const videoChoice = document.getElementById('video-choice');
 const videoStatus = document.getElementById('video-status');
 const source = document.getElementById('source');
 let currentSigns = [];
+let opener = null;
+let drawerReady = false;
+let closeRequested = false;
+
+function closeDetails() {
+    closeRequested = true;
+    // Material ignores close requests during its opening animation.
+    if (drawerReady) drawer.open = false;
+}
+
+drawer.addEventListener('MDCDrawer:opened', () => {
+    drawerReady = true;
+    if (closeRequested) drawer.open = false;
+    else signChoice.focus();
+});
+drawer.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        closeDetails();
+    }
+});
 
 function playVideo(url) {
     video.pause();
@@ -56,7 +77,9 @@ function showSign(index) {
     playVideo(videos[0]);
 }
 
-function toggle({ detail: { word, signs } }) {
+function toggle(event) {
+    const { word, signs } = event.detail;
+    opener = event.target.shadowRoot?.activeElement || event.target;
     currentSigns = signs;
     title.textContent = word;
     signChoice.replaceChildren(...signs.map((sign, i) => new Option(
@@ -64,6 +87,8 @@ function toggle({ detail: { word, signs } }) {
     )));
     signChoice.value = '0';
     showSign(0);
+    drawerReady = false;
+    closeRequested = false;
     drawer.open = true;
 }
 
@@ -72,10 +97,16 @@ videoChoice.addEventListener('change', () => playVideo(videoChoice.value));
 video.addEventListener('error', () => {
     videoStatus.textContent = 'This video could not be loaded. Try another video or visit the source.';
 });
-drawer.addEventListener('closed', () => playVideo());
-document.getElementById('close-details').addEventListener('click', () => { drawer.open = false; });
+drawer.addEventListener('MDCDrawer:closed', () => { drawerReady = false; playVideo(); opener?.focus(); });
+document.getElementById('close-details').addEventListener('click', closeDetails);
 for (const bank of document.getElementsByTagName('sign-bank')) bank.addEventListener('toggle', toggle);
 document.getElementById('search').addEventListener('input', e => {
     for (const bank of document.getElementsByTagName('sign-bank')) bank.search = e.target.value;
 });
-addEventListener('load', () => document.body.classList.remove('unresolved'));
+document.getElementById('region').addEventListener('change', e => {
+    for (const bank of document.getElementsByTagName('sign-bank')) bank.region = e.target.value;
+});
+for (const bank of document.getElementsByTagName('sign-bank')) bank.addEventListener('results', ({ detail }) => {
+    document.getElementById('results').textContent = detail.loading ? 'Loading dictionary…' :
+        detail.error ? 'Dictionary unavailable.' : `${detail.count.toLocaleString()} matching words of ${detail.total.toLocaleString()}.`;
+});

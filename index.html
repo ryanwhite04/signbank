@@ -1,60 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <title>Sign Bank</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link href="index.css" rel="stylesheet">
-        <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500" rel="stylesheet">
-        <link href="https://fonts.googleapis.com/css?family=Material+Icons&display=block" rel="stylesheet">
-    </head>
-    <body class="unresolved">
-        <mwc-drawer id="drawer" hasHeader type="modal">
-            <span id="title" slot="title"></span>
-            <span id="subtitle" slot="subtitle"></span>
-            <div class="drawer-content">
-                <button id="close-details" type="button">Close details</button>
-                <label>Sign <select id="sign-choice"></select></label>
-                <label id="video-choice-label" hidden>Recording <select id="video-choice"></select></label>
-                <video id="video" loop autoplay controls muted playsinline></video>
-                <p id="video-status" role="status"></p><p id="keywords"></p>
-                <div id="definitions"></div><a id="source" target="_blank" rel="noopener noreferrer">View this sign on Auslan Signbank</a>
-
-            </div>
-        <div slot="appContent">
-            <mwc-top-app-bar-fixed>
-                <div slot="title">Sign Bank</div>
-                <mwc-textfield slot="actionItems" id="search" label="Search"></mwc-textfield>
-            </mwc-top-app-bar-fixed>
-            <sign-bank id="a" src="auslan/a.json"><h2>a</h2></sign-bank>
-            <sign-bank id="b" src="auslan/b.json"><h2>b</h2></sign-bank>
-            <sign-bank id="c" src="auslan/c.json"><h2>c</h2></sign-bank>
-            <sign-bank id="d" src="auslan/d.json"><h2>d</h2></sign-bank>
-            <sign-bank id="e" src="auslan/e.json"><h2>e</h2></sign-bank>
-            <sign-bank id="f" src="auslan/f.json"><h2>f</h2></sign-bank>
-            <sign-bank id="g" src="auslan/g.json"><h2>g</h2></sign-bank>
-            <sign-bank id="h" src="auslan/h.json"><h2>h</h2></sign-bank>
-            <sign-bank id="i" src="auslan/i.json"><h2>i</h2></sign-bank>
-            <sign-bank id="j" src="auslan/j.json"><h2>j</h2></sign-bank>
-            <sign-bank id="k" src="auslan/k.json"><h2>k</h2></sign-bank>
-            <sign-bank id="l" src="auslan/l.json"><h2>l</h2></sign-bank>
-            <sign-bank id="m" src="auslan/m.json"><h2>m</h2></sign-bank>
-            <sign-bank id="n" src="auslan/n.json"><h2>n</h2></sign-bank>
-            <sign-bank id="o" src="auslan/o.json"><h2>o</h2></sign-bank>
-            <sign-bank id="p" src="auslan/p.json"><h2>p</h2></sign-bank>
-            <sign-bank id="q" src="auslan/q.json"><h2>q</h2></sign-bank>
-            <sign-bank id="r" src="auslan/r.json"><h2>r</h2></sign-bank>
-            <sign-bank id="s" src="auslan/s.json"><h2>s</h2></sign-bank>
-            <sign-bank id="t" src="auslan/t.json"><h2>t</h2></sign-bank>
-            <sign-bank id="u" src="auslan/u.json"><h2>u</h2></sign-bank>
-            <sign-bank id="v" src="auslan/v.json"><h2>v</h2></sign-bank>
-            <sign-bank id="w" src="auslan/w.json"><h2>w</h2></sign-bank>
-            <sign-bank id="x" src="auslan/x.json"><h2>x</h2></sign-bank>
-            <sign-bank id="y" src="auslan/y.json"><h2>y</h2></sign-bank>
-            <sign-bank id="z" src="auslan/z.json"><h2>z</h2></sign-bank>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Browse Auslan signs, definitions and regional variants from Auslan Signbank.">
+    <title>Sign Bank</title>
+    <link href="index.css" rel="stylesheet">
+</head>
+<body>
+    <mwc-drawer id="drawer" hasHeader type="modal">
+        <span id="title" slot="title"></span>
+        <span id="subtitle" slot="subtitle"></span>
+        <div class="drawer-content" role="region" aria-label="Sign details">
+            <button id="close-details" type="button">Close details</button>
+            <label>Sign <select id="sign-choice"></select></label>
+            <label id="video-choice-label" hidden>Recording <select id="video-choice"></select></label>
+            <video id="video" loop autoplay controls muted playsinline></video>
+            <p id="video-status" role="status"></p>
+            <p id="keywords"></p>
+            <div id="definitions"></div>
+            <a id="source" target="_blank" rel="noopener noreferrer">View this sign on Auslan Signbank</a>
         </div>
-        </mwc-drawer>
-        <script src="app.js" type="module"></script>
-        <script src="index.js" type="module"></script>
-    </body>
+        <div slot="appContent">
+            <header>
+                <h1>Sign Bank</h1>
+                <div class="filters">
+                    <label for="search">Search words and keywords
+                        <input type="search" id="search" placeholder="e.g. hello" autocomplete="off" aria-controls="dictionary">
+                    </label>
+                    <label for="region">Region
+                        <select id="region" aria-describedby="region-help" aria-controls="dictionary">
+                            <option value="">All regions</option>
+                            <option value="AustraliaWide">Australia wide</option>
+                            <option value="Northern">Northern Australia</option>
+                            <option value="Southern">Southern Australia</option>
+                            <option value="NSW">New South Wales</option>
+                            <option value="QLD">Queensland</option>
+                            <option value="SA">South Australia</option>
+                            <option value="TAS">Tasmania</option>
+                            <option value="VIC">Victoria</option>
+                            <option value="WA">Western Australia</option>
+                        </select>
+                    </label>
+                </div>
+                <p id="region-help">Region filters include signs labelled Australia wide.</p>
+                <p id="results" role="status" aria-live="polite">Loading dictionary…</p>
+            </header>
+            <main id="dictionary">
+                <sign-bank src="auslan/signs.json"></sign-bank>
+            </main>
+            <footer>Dictionary and video sources: <a href="https://www.auslan.org.au/">Auslan Signbank</a>.
+                Regional labels come from the saved dataset.</footer>
+        </div>
+    </mwc-drawer>
+    <script src="app.js" type="module"></script>
+    <script src="index.js" type="module"></script>
+</body>
 </html>
