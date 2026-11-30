@@ -1,0 +1,13 @@
+{
+  "name": "auslan-signbank",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Auslan dictionary browser and learning exports",
+  "scripts": {
+    "test": "node --test tests/frontend.test.mjs tests/scrape.test.cjs",
+    "test:browser": "node tests/browser-smoke.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}
