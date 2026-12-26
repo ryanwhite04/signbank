@@ -4,6 +4,7 @@
   "private": true,
   "description": "Local Auslan dictionary browser and learning exports",
   "scripts": {
+    "build": "node tools/build-site.mjs",
     "test": "node --test tests/frontend.test.mjs tests/scrape.test.cjs",
     "test:browser": "node tests/browser-smoke.cjs"
   },

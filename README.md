@@ -106,3 +106,11 @@ npm run test:browser
 The smoke test covers the real saved data, sign/definition switching, paging, search, region filtering, missing videos, mobile width and failed-load retry. External video requests are blocked during this check. Set `SIGNBANK_URL` for a different local server; `CHROMIUM_PATH` optionally selects an existing Chromium binary.
 
 Python tests use temporary directories and mocked HTTP responses. They cover safe reruns and merges, unrelated signs sharing keywords, filename collisions, Anki field escaping, frequency ranking, interrupted transfers, and preserving existing downloads. They do not crawl the live dictionary or download its video collection.
+
+## Hosting
+
+Production hostname: https://auslan.ryanwhite.au/ . Netlify project: `auslan-signbank` (`3f523fd4-3d1d-4b4f-8afd-12481b50690d`). The `main` branch of this repository is connected to Netlify; pushes run `npm run build` and publish only `dist/`, as configured in `netlify.toml`.
+
+The build copies an explicit allowlist of public browser assets and `auslan/signs.json`. It excludes personal frequency inputs, generated Anki exports, scripts, tests, `.netlify` account metadata and the incomplete local video collection. The dictionary keeps its original hosted video URLs. `.netlify/` and `dist/` are ignored by Git. Build with `npm run build`; serve `dist/` to inspect exactly what will be deployed.
+
+Squarespace DNS uses a CNAME with name `auslan` and target `auslan-signbank.netlify.app`. The same custom domain must be assigned to the Netlify project, which provisions HTTPS after DNS resolves. Public dictionary JSON permits cross-origin reads; video CORS/cache behavior is determined by the media host. This dictionary deployment does not add an offline video cache or modify Shan.
