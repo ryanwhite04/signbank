@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Browse Auslan signs, definitions and regional variants from Auslan Signbank.">
     <title>Hand</title>
+    <meta name="theme-color" content="#fcfaf5">
+    <link rel="manifest" href="hand.webmanifest">
+    <link rel="apple-touch-icon" href="hand-180.png">
+    <script src="install.js" defer></script>
     <link rel="icon" href="hand.svg">
     <link href="index.css" rel="stylesheet">
 </head>
@@ -27,6 +31,7 @@
         <div slot="appContent">
             <header>
                 <a class="brand" href="./"><img src="hand.svg" width="41" height="46" alt="">Hand</a>
+                <button id="install" type="button" hidden>Install</button>
                 <button id="saved" aria-pressed="false"><svg viewBox="0 0 20 22" width="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3Q3 2 5 2H15Q17 2 17 3V20L10 15L3 20Z"/></svg>Saved <span id="count">0</span></button>
             </header>
             <main id="dictionary">

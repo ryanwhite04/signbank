@@ -1,4 +1,5 @@
-import { copyFile, lstat, mkdir, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, writeFile, copyFile, lstat, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,6 +7,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const output = path.join(root, 'dist');
 import { recordings } from '../recordings.mjs';
 const assets = [
+    'install.js', 'worker.js', 'hand.webmanifest', 'hand-180.png', 'hand-192.png', 'hand-512.png',
     'recordings.mjs', ...recordings.values(),
     'hand.svg', 'index.html', 'index.css', 'index.js', 'app.js', 'sign-utils.mjs',
     'modules.bundle.js', 'auslan/signs.json', '_headers',
@@ -34,4 +36,10 @@ for (const file of assets) {
     await mkdir(path.dirname(destination), { recursive: true });
     await copyFile(source, destination);
 }
+const revision = createHash('sha256');
+for (const file of assets.filter(file => !file.startsWith('clips/'))) {
+    revision.update(await readFile(path.join(output, file)));
+}
+const worker = path.join(output, 'worker.js');
+await writeFile(worker, (await readFile(worker, 'utf8')).replace('REVISION', revision.digest('hex')));
 console.log(`Built ${assets.length} public files in dist/. Personal inputs, exports and unlisted videos are excluded.`);

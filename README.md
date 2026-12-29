@@ -2,6 +2,14 @@
 
 A local browser for the saved Auslan Signbank dictionary, plus tools for preparing videos and Anki cards. Dictionary definitions, videos and region labels come from [Auslan Signbank](https://www.auslan.org.au/). The saved dataset is a snapshot, not a live feed.
 
+## Install Hand
+
+Open https://hand.ryanwhite.au/ and choose Install when offered. On iPhone or iPad, use Safari’s Share menu and choose Add to Home Screen. Allow the first online load to finish before going offline.
+
+The app stores its dictionary and interface in this browser. Hand-hosted videos are cached when viewed after offline setup. Other Signbank videos require a connection. Browser storage can be cleared or evicted. Shan maintains its own cache.
+
+To test installation, run `npm run build`, serve `dist/` at http://127.0.0.1:8793/ and run `node tests/install.cjs` with Playwright Chromium installed.
+
 ## Browse locally
 
 From this directory, with Python 3.10+:
@@ -10,7 +18,7 @@ From this directory, with Python 3.10+:
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000. Use an HTTP server rather than opening `index.html` directly, because the app fetches JSON and uses JavaScript modules. The browser assets are already bundled in `modules.bundle.js`; browsing needs no npm installation or build step. Videos require an internet connection.
+Open http://127.0.0.1:8000. Use an HTTP server rather than opening `index.html` directly, because the app fetches JSON and uses JavaScript modules. The browser assets are already bundled in `modules.bundle.js`; browsing needs no npm installation or build step. New recordings require an internet connection.
 
 Search ignores case and extra whitespace, matches words and English keywords, and puts exact word matches first. Results load 100 words at a time. Select a word to choose among its separate signs and source-provided recordings, read definitions, or open the original sign page. Region filters include entries labelled Australia wide. Other regional labels are matched as recorded; a state filter does not infer which Northern/Southern entries also apply. Definitions and notes help distinguish different meanings associated with the same English word.
 
