@@ -6,3 +6,15 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+[[redirects]]
+  from = "https://auslan.ryanwhite.au/*"
+  to = "https://hand.ryanwhite.au/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://auslan.ryanwhite.au/*"
+  to = "https://hand.ryanwhite.au/:splat"
+  status = 301
+  force = true
