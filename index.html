@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Browse Auslan signs, definitions and regional variants from Auslan Signbank.">
-    <title>Sign Bank</title>
+    <title>Hand</title>
+    <link rel="icon" href="hand.svg">
     <link href="index.css" rel="stylesheet">
 </head>
 <body>
@@ -12,10 +13,12 @@
         <span id="title" slot="title"></span>
         <span id="subtitle" slot="subtitle"></span>
         <div class="drawer-content" role="region" aria-label="Sign details">
-            <button id="close-details" type="button">Close details</button>
+            <div class="tools"><button id="save">Save sign</button><button id="close-details" type="button">Close details</button></div><small id="notice" role="status"></small>
             <label>Sign <select id="sign-choice"></select></label>
             <label id="video-choice-label" hidden>Recording <select id="video-choice"></select></label>
             <video id="video" loop autoplay controls muted playsinline></video>
+            <div id="controls" class="tools"><button id="replay">↻ Replay</button>
+                <select id="speed" aria-label="Playback speed"><option value="1">Normal speed</option><option value="0.75">0.75× speed</option><option value="0.5">Half speed</option></select></div>
             <p id="video-status" role="status"></p>
             <p id="keywords"></p>
             <div id="definitions"></div>
@@ -23,13 +26,18 @@
         </div>
         <div slot="appContent">
             <header>
-                <h1>Sign Bank</h1>
-                <div class="filters">
-                    <label for="search">Search words and keywords
-                        <input type="search" id="search" placeholder="e.g. hello" autocomplete="off" aria-controls="dictionary">
-                    </label>
-                    <label for="region">Region
-                        <select id="region" aria-describedby="region-help" aria-controls="dictionary">
+                <a class="brand" href="./"><img src="hand.svg" width="41" height="46" alt="">Hand</a>
+                <button id="saved" aria-pressed="false"><svg viewBox="0 0 20 22" width="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3Q3 2 5 2H15Q17 2 17 3V20L10 15L3 20Z"/></svg>Saved <span id="count">0</span></button>
+            </header>
+            <main id="dictionary">
+                <section class="hero">
+                    <div class="art" aria-hidden="true"><img src="hand.svg" alt=""><i>✦</i><b>✳</b></div>
+                    <div class="eyebrow">Australian Sign Language</div>
+                    <h1>Find a <em>sign.</em></h1>
+                    <div class="filters">
+                        <label class="lookup"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+                        <input type="search" aria-label="Search words and keywords" id="search" placeholder="Search words or keywords" autocomplete="off" aria-controls="dictionary"></label>
+                        <select id="region" aria-label="Region" aria-describedby="region-help">
                             <option value="">All regions</option>
                             <option value="AustraliaWide">Australia wide</option>
                             <option value="Northern">Northern Australia</option>
@@ -41,12 +49,12 @@
                             <option value="VIC">Victoria</option>
                             <option value="WA">Western Australia</option>
                         </select>
-                    </label>
-                </div>
-                <p id="region-help">Region filters include signs labelled Australia wide.</p>
-                <p id="results" role="status" aria-live="polite">Loading dictionary…</p>
-            </header>
-            <main id="dictionary">
+                    </div>
+                    <div id="suggestions">Try <button>hello</button><button>thank you</button><button>family</button><button>help</button></div>
+                    <small id="region-help" hidden>Includes signs labelled Australia wide.</small>
+                </section>
+                <nav id="alphabet" aria-label="Browse by first letter"></nav>
+                <div class="summary"><h2 id="heading">All words</h2><span id="results" role="status">Loading dictionary…</span></div>
                 <sign-bank src="auslan/signs.json"></sign-bank>
             </main>
             <footer>Dictionary and video sources: <a href="https://www.auslan.org.au/">Auslan Signbank</a>.

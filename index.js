@@ -2,7 +2,7 @@ import { LitElement, css, html, repeat, Task } from './modules.bundle.js';
 import { filterEntries, searchableEntries } from './sign-utils.mjs';
 
 class SignBank extends LitElement {
-    static properties = { src: {}, search: {}, region: {}, limit: { state: true }, reload: { state: true } };
+    static properties = { letter: {}, saved: { attribute: false }, src: {}, search: {}, region: {}, limit: { state: true }, reload: { state: true } };
 
     constructor() {
         super();
@@ -22,16 +22,22 @@ class SignBank extends LitElement {
 
     static styles = css`
         :host { display: block; }
-        ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .5rem; list-style: none; padding: 0; }
-        button { font: inherit; cursor: pointer; border: 1px solid #b4bbc4; border-radius: .3rem; background: white; color: #14344b; padding: .8rem; }
-        li button { display: flex; justify-content: space-between; gap: 1rem; width: 100%; height: 100%; text-align: left; }
-        button:hover { background: #eef6fc; }
-        button:focus-visible { outline: 3px solid #1565c0; outline-offset: 2px; }
-        small { color: #465665; white-space: nowrap; }
+
+        ul { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:0 32px; padding:0; margin:0 0 26px; list-style:none }
+        button { cursor:pointer; font:inherit; color:inherit; border:1px solid #cfcac0; border-radius:12px; background:transparent; padding:14px }
+        li { border-top:1px solid #dedbd1 }
+        li button { display:flex; align-items:center; gap:12px; width:100%; height:100%; min-height:63px; border:0; border-radius:0; text-align:left; font-weight:550; padding:12px 4px }
+        span { overflow-wrap:anywhere; margin-right:auto }
+        small { font-size:13px; white-space:nowrap; color:#706e66; font-weight:400 }
+        li button::after { content:''; width:7px; height:7px; flex:none; border:solid #a34833; border-width:1.5px 1.5px 0 0; transform:rotate(45deg); margin-right:5px }
+        button:hover { color:#a43224; background:#f8eee3 }
+        button:focus-visible { outline:3px solid #ad3928 }
+        @media(max-width:850px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:540px){ul{display:block}}
     `;
 
     willUpdate(changed) {
-        if (changed.has('search') || changed.has('region')) this.limit = 100;
+        if (changed.has('search') || changed.has('region') || changed.has('letter') || changed.has('saved')) this.limit = 100;
     }
 
     report(detail) {
@@ -50,7 +56,12 @@ class SignBank extends LitElement {
                     <button @click=${() => this.reload++}>Try again</button>`;
             },
             complete: entries => {
-                const items = filterEntries(entries, this.search, this.region);
+                let pool = entries;
+                if (this.letter) pool = pool.filter(entry => entry.normalizedWord.startsWith(this.letter));
+                if (this.saved) pool = pool.map(entry => ({
+                    ...entry, signs: entry.signs.filter(sign => this.saved.has(sign.url)),
+                })).filter(entry => entry.signs.length);
+                const items = filterEntries(pool, this.search, this.region);
                 this.report({ count: items.length, total: entries.length });
                 return html`
                     ${items.length ? html`<ul aria-label="Matching words">
@@ -58,7 +69,7 @@ class SignBank extends LitElement {
                             <li><button @click=${() => this.dispatchEvent(new CustomEvent('toggle', { detail: { word, signs } }))}>
                                 <span>${word}</span><small>${signs.length} ${signs.length === 1 ? 'sign' : 'signs'}</small>
                             </button></li>`)}
-                    </ul>` : html`<p>No matching words. Try another spelling, keyword, or region.</p>`}
+                    </ul>` : html`<p>${this.saved && !this.saved.size ? 'Open a word and choose Save sign to keep it in this browser.' : 'No matching words. Try another spelling, keyword, or region.'}</p>`}
                     ${items.length > this.limit ? html`<button @click=${() => { this.limit += 100; }}>
                         Show more words (${Math.min(this.limit, items.length)} of ${items.length})
                     </button>` : ''}`;

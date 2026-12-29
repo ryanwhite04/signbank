@@ -1,4 +1,4 @@
-# Auslan Sign Bank
+# Hand
 
 A local browser for the saved Auslan Signbank dictionary, plus tools for preparing videos and Anki cards. Dictionary definitions, videos and region labels come from [Auslan Signbank](https://www.auslan.org.au/). The saved dataset is a snapshot, not a live feed.
 

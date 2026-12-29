@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = path.join(root, 'dist');
 const assets = [
-    'index.html', 'index.css', 'index.js', 'app.js', 'sign-utils.mjs',
+    'hand.svg', 'index.html', 'index.css', 'index.js', 'app.js', 'sign-utils.mjs',
     'modules.bundle.js', 'auslan/signs.json', '_headers',
 ];
 
