@@ -4,3 +4,7 @@
   Cache-Control: public, max-age=0, must-revalidate
 /auslan/signs.json
   Access-Control-Allow-Origin: *
+
+/clips/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400

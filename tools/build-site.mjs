@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = path.join(root, 'dist');
+import { recordings } from '../recordings.mjs';
 const assets = [
+    'recordings.mjs', ...recordings.values(),
     'hand.svg', 'index.html', 'index.css', 'index.js', 'app.js', 'sign-utils.mjs',
     'modules.bundle.js', 'auslan/signs.json', '_headers',
 ];
@@ -32,4 +34,4 @@ for (const file of assets) {
     await mkdir(path.dirname(destination), { recursive: true });
     await copyFile(source, destination);
 }
-console.log(`Built ${assets.length} public files in dist/. Personal inputs, exports and local videos are excluded.`);
+console.log(`Built ${assets.length} public files in dist/. Personal inputs, exports and unlisted videos are excluded.`);

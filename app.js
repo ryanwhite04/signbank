@@ -1,5 +1,7 @@
 import { regionLabel, videosForSign } from './sign-utils.mjs';
 
+import { playbackURL } from './recordings.mjs';
+
 const drawer = document.getElementById('drawer');
 const title = document.getElementById('title');
 const subtitle = document.getElementById('subtitle');
@@ -35,7 +37,7 @@ drawer.addEventListener('keydown', event => {
 function playVideo(url) {
     video.pause();
     if (url) {
-        video.src = url;
+        video.src = playbackURL(url);
         video.hidden = false;
         videoStatus.textContent = '';
     } else {
@@ -99,7 +101,7 @@ function toggle(event) {
 signChoice.addEventListener('change', () => showSign(Number(signChoice.value)));
 videoChoice.addEventListener('change', () => playVideo(videoChoice.value));
 video.addEventListener('error', () => {
-    videoStatus.textContent = 'This video could not be loaded. Try another video or visit the source.';
+    videoStatus.textContent = 'Recording unavailable. Try another video, or check again when Signbank is reachable.';
 });
 drawer.addEventListener('MDCDrawer:closed', () => { drawerReady = false; playVideo(); opener?.focus(); });
 document.getElementById('close-details').addEventListener('click', closeDetails);

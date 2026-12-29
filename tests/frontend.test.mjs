@@ -46,3 +46,12 @@ test('freshly scraped map URLs and saved region codes behave identically', () =>
     assert.equal(filterEntries(refreshed, '', 'NSW').length, 1);
     assert.equal(filterEntries(refreshed, '', 'WA').length, 0);
 });
+
+import { playbackURL, recordings } from '../recordings.mjs';
+test('Hand matches complete source URLs and never guesses by basename', () => {
+    const source = 'https://media.auslan.org.au/mp4video/13/13930_1.mp4';
+    assert.equal(playbackURL(source), 'clips/13930_1.mp4');
+    const other = source.replace('/13/', '/99/');
+    assert.equal(playbackURL(other), other);
+    assert.equal(new Set(recordings.values()).size, recordings.size);
+});
